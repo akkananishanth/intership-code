@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CampusLink — Student Network</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0e0e10;
+    --paper: #f5f2eb;
+    --cream: #ede9df;
+    --rust: #c84b2f;
+    --gold: #d4a843;
+    --sage: #4a7c59;
+    --sky: #3a6fa8;
+    --muted: #7a7670;
+    --card: #ffffff;
+    --border: #ddd9d0;
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .logo-sub {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 36px;
+  }
+
+  .nav-section {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin: 20px 0 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #b0aca4;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(212,168,67,0.18); color: var(--gold); }
+
+  .nav-icon { width: 16px; text-align: center; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rust), var(--gold));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info { overflow: hidden; }
+  .user-name { font-size: 0.825rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-dept { font-size: 0.7rem; color: var(--muted); }
+
+  .main {
+    flex: 1;
+    padding: 32px 36px;
+    overflow-y: auto;
+    max-width: 1100px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .topbar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 9px 18px;
+    width: 260px;
+    transition: border-color 0.18s;
+  }
+
+  .search-box:focus-within { border-color: var(--sky); }
+
+  .search-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    width: 100%;
+  }
+
+  .search-icon { color: var(--muted); font-size: 0.85rem; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-card:nth-child(1)::before { background: var(--rust); }
+  .stat-card:nth-child(2)::before { background: var(--gold); }
+  .stat-card:nth-child(3)::before { background: var(--sage); }
+  .stat-card:nth-child(4)::before { background: var(--sky); }
+
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 2rem; letter-spacing: -0.03em; }
+  .stat-delta { font-size: 0.75rem; color: var(--sage); margin-top: 4px; }
+
+  .grid-two { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+  }
+
+  .section-link {
+    font-size: 0.8rem;
+    color: var(--sky);
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .person-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+  }
+
+  .person-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+
+  .person-top { display: flex; align-items: center; gap: 12px; }
+
+  .person-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .person-meta { flex: 1; overflow: hidden; }
+  .person-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-dept { font-size: 0.75rem; color: var(--muted); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .tag-rust { background: rgba(200,75,47,0.1); color: var(--rust); }
+  .tag-sage { background: rgba(74,124,89,0.12); color: var(--sage); }
+  .tag-sky { background: rgba(58,111,168,0.1); color: var(--sky); }
+  .tag-gold { background: rgba(212,168,67,0.13); color: #a07b1a; }
+
+  .person-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .person-btn:hover { border-color: var(--sky); color: var(--sky); }
+  .person-btn.connected { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+  .events-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+
+  .event-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+  }
+
+  .event-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+
+  .event-date-box {
+    width: 46px;
+    flex-shrink: 0;
+    text-align: center;
+    border-radius: 8px;
+    padding: 6px 4px;
+    background: var(--cream);
+  }
+
+  .event-month { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .event-day { font-family: 'DM Serif Display', serif; font-size: 1.5rem; line-height: 1; }
+
+  .event-info { flex: 1; }
+  .event-title { font-weight: 600; font-size: 0.875rem; margin-bottom: 4px; }
+  .event-sub { font-size: 0.75rem; color: var(--muted); }
+  .event-badge { font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: rgba(212,168,67,0.15); color: #8a6510; font-weight: 600; white-space: nowrap; margin-left: auto; }
+
+  .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .message-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .message-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .message-item:hover { background: var(--cream); }
+  .message-item.unread .msg-name { font-weight: 700; }
+  .message-item.unread .msg-preview { color: var(--ink); }
+
+  .msg-ava {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .msg-body { flex: 1; overflow: hidden; }
+  .msg-name { font-size: 0.825rem; font-weight: 500; }
+  .msg-preview { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-time { font-size: 0.68rem; color: var(--muted); flex-shrink: 0; }
+
+  .club-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .club-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .club-item:hover { background: var(--cream); }
+
+  .club-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .club-info { flex: 1; }
+  .club-name { font-size: 0.825rem; font-weight: 600; }
+  .club-members { font-size: 0.72rem; color: var(--muted); }
+  .club-join {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .club-join:hover { border-color: var(--sage); color: var(--sage); }
+  .club-join.joined { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+  .banner {
+    background: linear-gradient(135deg, var(--ink) 60%, #2c2826);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+
+  .banner::after {
+    content: '⬡';
+    position: absolute;
+    right: -20px;
+    top: -30px;
+    font-size: 160px;
+    color: rgba(212,168,67,0.07);
+    pointer-events: none;
+  }
+
+  .banner-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 8px; }
+  .banner-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; line-height: 1.2; margin-bottom: 8px; }
+  .banner-sub { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 18px; }
+
+  .banner-btn {
+    display: inline-block;
+    background: var(--gold);
+    color: #fff;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.18s;
+  }
+
+  .banner-btn:hover { opacity: 0.88; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.45s ease both; }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.1s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.2s; }
+
+  .badge {
+    background: var(--rust);
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    margin-left: auto;
+  }
+
+  @media (max-width: 900px) {
+    .grid-two { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .people-grid { grid-template-columns: 1fr; }
+    .sidebar { width: 200px; }
+    .main { padding: 20px; }
+  }
+
+  @media (max-width: 600px) {
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(14,14,16,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    width: 90%;
+    max-width: 420px;
+    transform: scale(0.96) translateY(10px);
+    transition: transform 0.22s;
+  }
+
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 6px; }
+  .modal-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 5px; letter-spacing: 0.04em; }
+  .form-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.15s;
+    color: var(--ink);
+  }
+  .form-input:focus { border-color: var(--sky); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.18s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">Campus<span>Link</span></div>
+  <div class="logo-sub">Westbrook University</div>
+
+  <div class="nav-section">Discover</div>
+  <a class="nav-item active" onclick="setActive(this)">
+    <span class="nav-icon">⊞</span> Dashboard
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">◎</span> People
+    <span class="badge">12</span>
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">◈</span> Clubs & Orgs
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">◷</span> Events
+  </a>
+
+  <div class="nav-section">Connect</div>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">✉</span> Messages
+    <span class="badge">3</span>
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">⬡</span> My Network
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">◑</span> Opportunities
+  </a>
+
+  <div class="nav-section">Me</div>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">◻</span> Profile
+  </a>
+  <a class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">⚙</span> Settings
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="avatar">AJ</div>
+      <div class="user-info">
+        <div class="user-name">Arjun Joshi</div>
+        <div class="user-dept">CS · Year 3</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar fade-up">
+    <div class="topbar-title">Good morning, Arjun ✦</div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search people, clubs, events…"/>
+      </div>
+      <div class="avatar" style="cursor:pointer;" onclick="openModal()">AJ</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card fade-up delay-1">
+      <div class="stat-label">Connections</div>
+      <div class="stat-value">148</div>
+      <div class="stat-delta">↑ 6 this week</div>
+    </div>
+    <div class="stat-card fade-up delay-2">
+      <div class="stat-label">Profile Views</div>
+      <div class="stat-value">832</div>
+      <div class="stat-delta">↑ 14% vs last week</div>
+    </div>
+    <div class="stat-card fade-up delay-3">
+      <div class="stat-label">Events Attended</div>
+      <div class="stat-value">19</div>
+      <div class="stat-delta">↑ 2 this month</div>
+    </div>
+    <div class="stat-card fade-up delay-4">
+      <div class="stat-label">Clubs Joined</div>
+      <div class="stat-value">5</div>
+      <div class="stat-delta">1 new this semester</div>
+    </div>
+  </div>
+
+  <div class="grid-two">
+    <div>
+      <div class="banner fade-up">
+        <div class="banner-label">Opportunity Spotlight</div>
+        <div class="banner-title">Summer Research Fellowship<br>Applications Open</div>
+        <div class="banner-sub">12 spots · Stipend ₹40,000 · Deadline Apr 15</div>
+        <button class="banner-btn">Apply Now →</button>
+      </div>
+
+      <div class="section-header fade-up">
+        <div class="section-title">People You May Know</div>
+        <a class="section-link" onclick="openModal()">See all →</a>
+      </div>
+
+      <div class="people-grid">
+        <div class="person-card fade-up">
+          <div class="person-top">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#c84b2f,#d4a843)">PK</div>
+            <div class="person-meta">
+              <div class="person-name">Priya Krishnan</div>
+              <div class="person-dept">Data Science · Year 2</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag tag-rust">ML</span>
+            <span class="tag tag-sage">Research</span>
+            <span class="tag tag-sky">Python</span>
+          </div>
+          <button class="person-btn" onclick="toggleConnect(this)">+ Connect</button>
+        </div>
+
+        <div class="person-card fade-up delay-1">
+          <div class="person-top">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#3a6fa8,#4a7c59)">SR</div>
+            <div class="person-meta">
+              <div class="person-name">Siddharth Rao</div>
+              <div class="person-dept">Electrical Engg · Year 4</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag tag-gold">Embedded</span>
+            <span class="tag tag-sky">IoT</span>
+          </div>
+          <button class="person-btn" onclick="toggleConnect(this)">+ Connect</button>
+        </div>
+
+        <div class="person-card fade-up delay-2">
+          <div class="person-top">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#4a7c59,#3a6fa8)">AM</div>
+            <div class="person-meta">
+              <div class="person-name">Ananya Menon</div>
+              <div class="person-dept">Design · Year 3</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag tag-rust">UI/UX</span>
+            <span class="tag tag-gold">Figma</span>
+            <span class="tag tag-sage">Research</span>
+          </div>
+          <button class="person-btn" onclick="toggleConnect(this)">+ Connect</button>
+        </div>
+
+        <div class="person-card fade-up delay-3">
+          <div class="person-top">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#d4a843,#c84b2f)">KV</div>
+            <div class="person-meta">
+              <div class="person-name">Karthik Varma</div>
+              <div class="person-dept">MBA · Year 1</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag tag-sky">Finance</span>
+            <span class="tag tag-gold">Startup</span>
+          </div>
+          <button class="person-btn" onclick="toggleConnect(this)">+ Connect</button>
+        </div>
+      </div>
+
+      <div class="section-header fade-up">
+        <div class="section-title">Upcoming Events</div>
+        <a class="section-link">See all →</a>
+      </div>
+
+      <div class="events-list">
+        <div class="event-card fade-up">
+          <div class="event-date-box">
+            <div class="event-month">MAR</div>
+            <div class="event-day">27</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">AI & Society Panel Discussion</div>
+            <div class="event-sub">Seminar Hall B · 3:00 PM – 5:00 PM</div>
+          </div>
+          <span class="event-badge">Free</span>
+        </div>
+
+        <div class="event-card fade-up delay-1">
+          <div class="event-date-box">
+            <div class="event-month">APR</div>
+            <div class="event-day">02</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">24hr Hackathon: Build for Bharat</div>
+            <div class="event-sub">Innovation Hub · Starts 10:00 AM</div>
+          </div>
+          <span class="event-badge">Register</span>
+        </div>
+
+        <div class="event-card fade-up delay-2">
+          <div class="event-date-box">
+            <div class="event-month">APR</div>
+            <div class="event-day">08</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">Alumni Networking Evening</div>
+            <div class="event-sub">Faculty Lounge · 6:30 PM – 9:00 PM</div>
+          </div>
+          <span class="event-badge">Invite Only</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel fade-up">
+        <div class="section-header" style="margin-bottom:12px;">
+          <div class="section-title" style="font-size:1rem;">Messages</div>
+          <a class="section-link">New →</a>
+        </div>
+        <div class="message-list">
+          <div class="message-item unread">
+            <div class="msg-ava" style="background:linear-gradient(135deg,#c84b2f,#d4a843)">PK</div>
+            <div class="msg-body">
+              <div class="msg-name">Priya Krishnan</div>
+              <div class="msg-preview">Hey, are you joining the hackathon team?</div>
+            </div>
+            <div class="msg-time">2m</div>
+          </div>
+          <div class="message-item unread">
+            <div class="msg-ava" style="background:linear-gradient(135deg,#3a6fa8,#4a7c59)">NB</div>
+            <div class="msg-body">
+              <div class="msg-name">Neha Bhat</div>
+              <div class="msg-preview">Prof Sharma shared the project links</div>
+            </div>
+            <div class="msg-time">1h</div>
+          </div>
+          <div class="message-item">
+            <div class="msg-ava" style="background:linear-gradient(135deg,#4a7c59,#d4a843)">RC</div>
+            <div class="msg-body">
+              <div class="msg-name">Rohan Chandra</div>
+              <div class="msg-preview">Thanks for the referral, got the call!</div>
+            </div>
+            <div class="msg-time">3h</div>
+          </div>
+          <div class="message-item">
+            <div class="msg-ava" style="background:linear-gradient(135deg,#d4a843,#c84b2f)">SA</div>
+            <div class="msg-body">
+              <div class="msg-name">Sneha Agarwal</div>
+              <div class="msg-preview">Can we reschedule the study session?</div>
+            </div>
+            <div class="msg-time">Yesterday</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel fade-up delay-1">
+        <div class="section-header" style="margin-bottom:12px;">
+          <div class="section-title" style="font-size:1rem;">Popular Clubs</div>
+          <a class="section-link">All →</a>
+        </div>
+        <div class="club-list">
+          <div class="club-item">
+            <div class="club-icon" style="background:rgba(200,75,47,0.1)">🤖</div>
+            <div class="club-info">
+              <div class="club-name">AI Research Society</div>
+              <div class="club-members">342 members</div>
+            </div>
+            <button class="club-join joined">Joined</button>
+          </div>
+          <div class="club-item">
+            <div class="club-icon" style="background:rgba(58,111,168,0.1)">💻</div>
+            <div class="club-info">
+              <div class="club-name">Open Source Club</div>
+              <div class="club-members">218 members</div>
+            </div>
+            <button class="club-join" onclick="joinClub(this)">Join</button>
+          </div>
+          <div class="club-item">
+            <div class="club-icon" style="background:rgba(74,124,89,0.1)">📊</div>
+            <div class="club-info">
+              <div class="club-name">Quant Finance Group</div>
+              <div class="club-members">156 members</div>
+            </div>
+            <button class="club-join" onclick="joinClub(this)">Join</button>
+          </div>
+          <div class="club-item">
+            <div class="club-icon" style="background:rgba(212,168,67,0.12)">🎨</div>
+            <div class="club-info">
+              <div class="club-name">Design Collective</div>
+              <div class="club-members">290 members</div>
+            </div>
+            <button class="club-join joined">Joined</button>
+          </div>
+          <div class="club-item">
+            <div class="club-icon" style="background:rgba(200,75,47,0.08)">🚀</div>
+            <div class="club-info">
+              <div class="club-name">Entrepreneurship Cell</div>
+              <div class="club-members">411 members</div>
+            </div>
+            <button class="club-join" onclick="joinClub(this)">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel fade-up delay-2">
+        <div class="section-title" style="font-size:1rem;margin-bottom:4px;">Profile Strength</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:14px;">Complete your profile to get more visibility</div>
+        <div style="background:var(--cream);border-radius:8px;height:8px;margin-bottom:10px;overflow:hidden;">
+          <div style="width:72%;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:8px;"></div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;">72% complete — Add your resume & skills to reach 100%</div>
+        <button class="person-btn" style="font-size:0.8rem;" onclick="openModal()">Complete Profile →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Edit Profile</div>
+    <div class="modal-sub">Update your information to improve your visibility on CampusLink.</div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" value="Arjun Joshi"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Department</label>
+      <input class="form-input" type="text" value="Computer Science"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Year of Study</label>
+      <input class="form-input" type="text" value="3rd Year"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Skills (comma separated)</label>
+      <input class="form-input" type="text" value="Python, Machine Learning, React"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bio</label>
+      <input class="form-input" type="text" placeholder="Tell people about yourself…"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="closeModal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleConnect(btn) {
+    if (btn.classList.contains('connected')) {
+      btn.classList.remove('connected');
+      btn.textContent = '+ Connect';
+    } else {
+      btn.classList.add('connected');
+      btn.textContent = '✓ Connected';
+    }
+  }
+
+  function joinClub(btn) {
+    btn.classList.add('joined');
+    btn.textContent = 'Joined';
+  }
+
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal')) closeModal();
+  }
+</script>
+</body>
+</html>
